@@ -13,9 +13,17 @@ Open-source, cross-platform peer-to-peer remote support built in Rust, with 6-di
 
 **Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
 
-![ShowScreen Home](docs/home.png)
+### macOS (vanilla Sequoia, Apple Silicon)
+![ShowScreen on vanilla macOS Sequoia](docs/macos-home.png)
 
-![ShowScreen 6-Digit Phone Code](docs/host.png)
+### Windows 11 (vanilla, DirectX 12)
+![ShowScreen on vanilla Windows 11](docs/windows-home.png)
+
+### Linux (vanilla Ubuntu 24.04 LTS, GNOME)
+![ShowScreen on vanilla Ubuntu 24.04](docs/linux-home.png)
+
+### 6-digit phone code & Live P2P AI Viewer
+![ShowScreen 6-Digit Phone Code on macOS](docs/macos-host.png)
 
 ![ShowScreen Live P2P Viewer with AI Highlight and Cursor](docs/viewer.png)
 

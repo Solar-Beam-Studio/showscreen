@@ -4,25 +4,47 @@
   const stageImg = document.getElementById("stage-img");
   const stageCaption = document.getElementById("stage-caption");
   const segBtns = [...document.querySelectorAll(".seg-btn")];
+  const osTabs = [...document.querySelectorAll(".os-tab")];
 
-  const captions = {
-    home: "Native Rust app · Carbon Dark & Porcelain Light themes",
-    host: "Read a 6-digit phone code · Expires in 5 minutes, single use",
-    viewer: "Direct QUIC P2P stream · Pixel-aligned AI highlight & cursor",
+  const osLabels = {
+    macos: "vanilla macOS Sequoia (Apple Silicon)",
+    windows: "vanilla Windows 11 (DirectX 12)",
+    linux: "vanilla Ubuntu 24.04 LTS (GNOME)",
   };
 
   let activeShot = "home";
+  let activeOS = "macos";
 
   function applyShot() {
     const theme = html.getAttribute("data-theme") || "dark";
-    if (activeShot === "home") {
-      stageImg.src = theme === "light" ? "/assets/screens/home-light.png" : "/assets/screens/home.png";
-    } else if (activeShot === "host") {
-      stageImg.src = theme === "light" ? "/assets/screens/host-light.png" : "/assets/screens/host.png";
-    } else {
+    if (activeShot === "viewer") {
       stageImg.src = "/assets/screens/viewer.png";
+      stageCaption.textContent = "Direct QUIC P2P stream · Pixel-aligned AI highlight & cursor";
+      return;
     }
-    stageCaption.textContent = captions[activeShot];
+    if (activeOS === "windows") {
+      stageImg.src = activeShot === "host" ? "/assets/screens/windows-host.png" : "/assets/screens/windows-home.png";
+    } else if (activeOS === "linux") {
+      stageImg.src =
+        activeShot === "host"
+          ? "/assets/screens/linux-host.png"
+          : theme === "light"
+            ? "/assets/screens/linux-home-light.png"
+            : "/assets/screens/linux-home.png";
+    } else {
+      stageImg.src =
+        activeShot === "host"
+          ? theme === "light"
+            ? "/assets/screens/macos-host-light.png"
+            : "/assets/screens/macos-host.png"
+          : theme === "light"
+            ? "/assets/screens/macos-home-light.png"
+            : "/assets/screens/macos-home.png";
+    }
+    stageCaption.textContent =
+      activeShot === "host"
+        ? `6-digit phone code live on ${osLabels[activeOS]} · Single use, 5-minute TTL`
+        : `Captured live on ${osLabels[activeOS]} · Native Rust binary`;
   }
 
   function setTheme(theme) {
@@ -70,7 +92,13 @@
   const osCards = [...document.querySelectorAll("[data-os-card]")];
 
   function selectOS(target) {
+    activeOS = target;
     osCards.forEach((c) => c.classList.toggle("highlighted", c.dataset.osCard === target));
+    osTabs.forEach((b) => {
+      const on = b.dataset.stageOs === target;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
     if (target === "windows") {
       primaryLabel.textContent = "Download for Windows";
       primaryBtn.setAttribute("href", "/downloads/showscreen-windows-x64.exe");
@@ -90,9 +118,23 @@
       installPrompt.textContent = "$";
       installCmd.textContent = "curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh";
     }
+    applyShot();
   }
 
   selectOS(os);
+  osTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (activeShot === "viewer") {
+        activeShot = "home";
+        segBtns.forEach((b) => {
+          const on = b.dataset.shot === "home";
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+      selectOS(btn.dataset.stageOs);
+    });
+  });
   copyInstall.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(installCmd.textContent);

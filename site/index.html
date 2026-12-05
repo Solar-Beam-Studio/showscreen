@@ -100,12 +100,17 @@
             <button class="seg-btn" role="tab" aria-selected="false" data-shot="host" type="button">6-digit phone code</button>
             <button class="seg-btn" role="tab" aria-selected="false" data-shot="viewer" type="button">Live P2P + AI vision</button>
           </div>
-          <span class="stage-hint" id="stage-caption">Native Rust app · Dark &amp; Light themes</span>
+          <div class="segmented stage-os" role="tablist" aria-label="Operating system">
+            <button class="os-tab" role="tab" aria-selected="false" data-stage-os="macos" type="button">macOS</button>
+            <button class="os-tab" role="tab" aria-selected="false" data-stage-os="windows" type="button">Windows 11</button>
+            <button class="os-tab" role="tab" aria-selected="false" data-stage-os="linux" type="button">Ubuntu</button>
+          </div>
         </div>
 
         <div class="stage-frame">
-          <img id="stage-img" src="/assets/screens/home.png" alt="ShowScreen desktop interface" width="2280" height="1520" loading="eager" />
+          <img id="stage-img" src="/assets/screens/macos-home.png" alt="ShowScreen running on vanilla macOS, Windows 11, and Ubuntu Linux" loading="eager" />
         </div>
+        <p class="stage-caption" id="stage-caption">Captured live on vanilla macOS Sequoia · Carbon Dark &amp; Porcelain Light</p>
       </div>
     </section>
 
