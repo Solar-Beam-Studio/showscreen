@@ -111,4 +111,20 @@
       } catch {}
     });
   });
+
+  const starsEl = document.getElementById("gh-stars");
+  if (starsEl) {
+    fetch("https://api.github.com/repos/Solar-Beam-Studio/showscreen", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const count = data && typeof data.stargazers_count === "number" ? data.stargazers_count : 0;
+        if (count > 0) {
+          starsEl.textContent = count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
+          starsEl.hidden = false;
+        }
+      })
+      .catch(() => {});
+  }
 })();

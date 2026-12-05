@@ -1,8 +1,13 @@
 # ShowScreen
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Solar-Beam-Studio/showscreen)](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
+[![Website](https://img.shields.io/badge/download-showscreen.org-111318)](https://showscreen.org)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-4c566a)](https://showscreen.org)
+
 Open-source, cross-platform peer-to-peer remote support built in Rust, with 6-digit phone codes and native AI debugging on the helper's machine.
 
-**Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org)
+**Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
 
 ![ShowScreen Home](docs/home.png)
 
