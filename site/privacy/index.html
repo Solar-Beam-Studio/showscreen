@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy &amp; Legal Notice - ShowScreen</title>
+  <meta name="description" content="Publisher information, zero-telemetry desktop architecture, and cookieless EU site analytics for showscreen.org." />
+  <link rel="canonical" href="https://showscreen.org/privacy/" />
+  <meta name="theme-color" content="#0B0C0E" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script defer src="https://zenhook.dev/z.js" data-site="zs_yy1P5LBsqIbG1-kgcSIj"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="ShowScreen home">
+        <img class="brand-mark" src="/icon.svg" width="26" height="26" alt="" aria-hidden="true" />
+        <span class="brand-name">ShowScreen</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-link" href="/">Back to ShowScreen</a>
+        <a class="gh-pill" href="https://github.com/Solar-Beam-Studio/showscreen" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 760px; padding: 56px 24px 80px;">
+    <h1 style="font-size: clamp(30px, 4vw, 42px); margin-bottom: 10px;">Privacy &amp; Legal Notice</h1>
+    <p style="color: var(--ink-muted); margin-bottom: 36px;">Updated 5 December 2026.</p>
+
+    <section style="margin-bottom: 28px;">
+      <h2 style="font-size: 20px; margin-bottom: 8px;">Publisher</h2>
+      <p style="color: var(--ink-secondary); line-height: 1.65;">
+        ShowScreen and <strong>showscreen.org</strong> are published by <strong>Solar Beam Studio (Cyclop Studio)</strong>, a French SASU registered under <strong>SIREN 900 029 208</strong>.
+        Contact: <a class="link-btn" href="mailto:hello@solarbeam.studio">hello@solarbeam.studio</a>.
+      </p>
+    </section>
+
+    <section style="margin-bottom: 28px;">
+      <h2 style="font-size: 20px; margin-bottom: 8px;">Hosting</h2>
+      <p style="color: var(--ink-secondary); line-height: 1.65;">
+        Static website assets and the ephemeral 6-digit rendezvous directory (<code>code.showscreen.org</code>) are hosted on <strong>Cloudflare, Inc.</strong> (101 Townsend Street, San Francisco, CA 94107, USA).
+        Cookieless website visit counts are hosted on <strong>Hetzner Online GmbH</strong> in Finland (EU).
+      </p>
+    </section>
+
+    <section style="margin-bottom: 28px;">
+      <h2 style="font-size: 20px; margin-bottom: 8px;">ShowScreen Desktop App (Zero Telemetry)</h2>
+      <p style="color: var(--ink-secondary); line-height: 1.65;">
+        The ShowScreen desktop binary is open-source (MIT) and collects <strong>zero telemetry, zero analytics, and zero account data</strong>.
+        Screen pixels, input events, clipboard, and accessibility trees travel directly peer-to-peer over end-to-end encrypted QUIC (or end-to-end encrypted relay fallback).
+        When you request a 6-digit phone code, <code>code.showscreen.org</code> maps that 6-digit code to your temporary peer ticket in RAM for up to 5 minutes and burns it on first lookup. Pass <code>SHOWSCREEN_CODE_URL=off</code> for 100% offline invites.
+      </p>
+    </section>
+
+    <section style="margin-bottom: 28px;">
+      <h2 style="font-size: 20px; margin-bottom: 8px;">Website Visits (Cookieless Analytics)</h2>
+      <p style="color: var(--ink-secondary); line-height: 1.65;">
+        Aggregate page views and download button clicks on <code>showscreen.org</code> are counted by <strong>Zenhook Analytics</strong> (a Solar Beam Studio service hosted on Hetzner in Finland) with <strong>no cookies</strong> and no cross-day identifier.
+        IP addresses are never stored, and browsers sending Global Privacy Control (GPC) or Do Not Track (DNT) are excluded automatically.
+        <a class="link-btn" href="#" data-zenhook-optout>Stop counting my visits on this site</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>ShowScreen · Free &amp; open source (MIT) · <a class="link-btn" href="/">Home</a> · <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen" rel="noopener">GitHub</a></span>
+    <span class="footer-right">Zero app telemetry · Cookieless EU site stats (<a class="link-btn" href="#" data-zenhook-optout>opt out</a>)</span>
+  </footer>
+</body>
+</html>
