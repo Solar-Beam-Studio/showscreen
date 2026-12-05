@@ -1,3 +1,7 @@
+<p>
+  <img src="assets/icon-128.png" width="64" height="64" alt="ShowScreen icon" />
+</p>
+
 # ShowScreen
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

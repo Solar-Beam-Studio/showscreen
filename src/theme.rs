@@ -763,24 +763,13 @@ pub fn status_pill(ui: &mut Ui, p: Palette, dot: Color32, text: &str) {
 
 pub fn draw_logo_mark(painter: &Painter, p: Palette, center: Pos2, size: f32) {
     let r = Rect::from_center_size(center, vec2(size, size));
-    let (top, bot, stroke_col) = if p.dark {
-        (
-            Color32::from_rgb(0x23, 0x26, 0x30),
-            Color32::from_rgb(0x15, 0x17, 0x1E),
-            p.ink_primary,
-        )
-    } else {
-        (
-            Color32::from_rgb(0x1E, 0x21, 0x2A),
-            Color32::from_rgb(0x0E, 0x10, 0x15),
-            Color32::WHITE,
-        )
-    };
+    let top = Color32::from_rgb(0x1E, 0x22, 0x30);
+    let bot = Color32::from_rgb(0x0B, 0x0D, 0x14);
     paint_rounded_gradient(painter, r, 6, top, bot);
     painter.rect_stroke(
         r,
         CornerRadius::same(6),
-        Stroke::new(1.0, p.rim),
+        Stroke::new(1.0, Color32::from_rgba_unmultiplied(0xFF, 0xFF, 0xFF, 0x26)),
         StrokeKind::Inside,
     );
     paint_top_catchlight(
@@ -789,18 +778,36 @@ pub fn draw_logo_mark(painter: &Painter, p: Palette, center: Pos2, size: f32) {
         4.0,
         Color32::from_rgba_unmultiplied(0xFF, 0xFF, 0xFF, 0x2E),
     );
-    let inner = r.shrink(size * 0.27);
-    painter.rect_stroke(
-        inner,
+    // Back cobalt shared viewport
+    let back = Rect::from_min_size(
+        pos2(r.left() + size * 0.32, r.top() + size * 0.19),
+        vec2(size * 0.50, size * 0.39),
+    );
+    painter.rect_filled(
+        back,
+        CornerRadius::same(3),
+        Color32::from_rgb(0x64, 0x72, 0xF5),
+    );
+    // Front pure-white viewport bezel + deep obsidian screen well
+    let front = Rect::from_min_size(
+        pos2(r.left() + size * 0.17, r.top() + size * 0.42),
+        vec2(size * 0.50, size * 0.39),
+    );
+    painter.rect_filled(front, CornerRadius::same(3), Color32::WHITE);
+    let well = front.shrink(size * 0.065);
+    painter.rect_filled(
+        well,
         CornerRadius::same(2),
-        Stroke::new(1.5, stroke_col),
-        StrokeKind::Inside,
+        Color32::from_rgb(0x12, 0x15, 0x20),
     );
+    // Signature glowing emerald live dot
+    let dot_pos = pos2(well.right() - size * 0.075, well.top() + size * 0.075);
     painter.circle_filled(
-        pos2(inner.right() - 2.0, inner.bottom() - 2.0),
-        2.0,
-        p.live_dot,
+        dot_pos,
+        size * 0.072,
+        Color32::from_rgba_unmultiplied(p.live_dot.r(), p.live_dot.g(), p.live_dot.b(), 0x48),
     );
+    painter.circle_filled(dot_pos, size * 0.044, Color32::from_rgb(0x2C, 0xE8, 0x89));
 }
 
 #[derive(Clone, Copy)]

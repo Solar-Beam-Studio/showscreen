@@ -1878,12 +1878,29 @@ impl eframe::App for ShowScreenApp {
     }
 }
 
+fn load_app_icon() -> Option<egui::IconData> {
+    let bytes = include_bytes!("../assets/icon-128.png");
+    let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Png).ok()?;
+    let rgba = img.to_rgba8();
+    let (width, height) = rgba.dimensions();
+    Some(egui::IconData {
+        rgba: rgba.into_raw(),
+        width,
+        height,
+    })
+}
+
 pub fn run_gui(rt: Arc<tokio::runtime::Runtime>, opts: GuiLaunchOptions) -> Result<()> {
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("ShowScreen")
+        .with_app_id("showscreen")
+        .with_inner_size([960.0, 620.0])
+        .with_min_inner_size([680.0, 460.0]);
+    if let Some(icon) = load_app_icon() {
+        viewport = viewport.with_icon(icon);
+    }
     let native_options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("ShowScreen")
-            .with_inner_size([960.0, 620.0])
-            .with_min_inner_size([680.0, 460.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(

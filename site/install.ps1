@@ -42,6 +42,7 @@ try {
     $Shell = New-Object -ComObject WScript.Shell
     $Shortcut = $Shell.CreateShortcut($StartMenu)
     $Shortcut.TargetPath = $TargetExe
+    $Shortcut.IconLocation = "$TargetExe,0"
     $Shortcut.WorkingDirectory = $InstallDir
     $Shortcut.Description = "ShowScreen remote support"
     $Shortcut.Save()

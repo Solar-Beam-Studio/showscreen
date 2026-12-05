@@ -54,9 +54,11 @@ main() {
       esac
 
       BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
-      APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-      ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
-      mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
+      DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
+      APP_DIR="$DATA_DIR/applications"
+      ICON_PNG_DIR="$DATA_DIR/icons/hicolor/512x512/apps"
+      ICON_SVG_DIR="$DATA_DIR/icons/hicolor/scalable/apps"
+      mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_PNG_DIR" "$ICON_SVG_DIR"
 
       say "downloading $ASSET..."
       curl --proto '=https' --tlsv1.2 -fL --progress-bar "$BASE_URL/$ASSET" -o "$TMP_DIR/$ASSET"
@@ -69,13 +71,15 @@ main() {
       install -m 755 "$TMP_DIR/showscreen" "$STAGE"
       mv -f "$STAGE" "$BIN_DIR/showscreen"
 
-      cat > "$ICON_DIR/showscreen.svg" <<'SVG'
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="#14161B" stroke="#2D313D" stroke-width="2"/>
-  <rect x="14" y="17" width="36" height="24" rx="5" fill="none" stroke="#EDEFF3" stroke-width="3.6"/>
-  <path d="M24 48h16" stroke="#6E7BF2" stroke-width="3.8" stroke-linecap="round"/>
-</svg>
-SVG
+      SITE_ORIGIN="${BASE_URL%/downloads}"
+      ICON_VALUE="showscreen"
+      if curl --proto '=https' --tlsv1.2 -fsSL "$SITE_ORIGIN/icon-512.png" -o "$TMP_DIR/showscreen.png" 2>/dev/null; then
+        mv -f "$TMP_DIR/showscreen.png" "$ICON_PNG_DIR/showscreen.png"
+        ICON_VALUE="$ICON_PNG_DIR/showscreen.png"
+      fi
+      if curl --proto '=https' --tlsv1.2 -fsSL "$SITE_ORIGIN/icon.svg" -o "$TMP_DIR/showscreen.svg" 2>/dev/null; then
+        mv -f "$TMP_DIR/showscreen.svg" "$ICON_SVG_DIR/showscreen.svg"
+      fi
 
       cat > "$APP_DIR/showscreen.desktop" <<DESK
 [Desktop Entry]
@@ -83,12 +87,16 @@ Type=Application
 Name=ShowScreen
 Comment=Peer-to-peer remote support with built-in AI debugging
 Exec=$BIN_DIR/showscreen
-Icon=showscreen
+Icon=$ICON_VALUE
 Terminal=false
 Categories=Network;RemoteAccess;Utility;
+StartupNotify=true
 StartupWMClass=showscreen
 DESK
 
+      if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -f -t "$DATA_DIR/icons/hicolor" >/dev/null 2>&1 || true
+      fi
       if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
       fi
