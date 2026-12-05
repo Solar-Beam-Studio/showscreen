@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "showscreen",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "site"
+  },
+  "routes": [
+    {
+      "pattern": "showscreen.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.showscreen.org",
+      "custom_domain": true
+    }
+  ]
+}

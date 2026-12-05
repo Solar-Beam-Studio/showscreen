@@ -1,0 +1,15 @@
+name = "showscreen-code"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "code.showscreen.org", custom_domain = true }
+]
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDirectory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDirectory"]

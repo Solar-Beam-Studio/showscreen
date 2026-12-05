@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShowScreen — Instant remote support with built-in AI debugging</title>
+  <meta name="description" content="Free, open-source peer-to-peer remote support. No account, no setup. Open the app, read a 6-digit code over the phone, and stay in full control." />
+  <meta property="og:title" content="ShowScreen — Instant remote support" />
+  <meta property="og:description" content="Peer-to-peer screen sharing with 6-digit phone codes and native AI debugging (MCP + CLI). Free, open source, zero accounts." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://showscreen.org" />
+  <meta property="og:image" content="https://showscreen.org/assets/screens/home.png" />
+  <meta name="theme-color" content="#0B0C0E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181A1F' stroke='%23303440'/%3E%3Crect x='7' y='9' width='18' height='12' rx='2.5' fill='none' stroke='%23E7E9ED' stroke-width='2'/%3E%3Cpath d='M12 24h8' stroke='%236E7BF2' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="ShowScreen home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="var(--bg-elev)" stroke="var(--hairline-strong)"/>
+            <rect x="5" y="6.5" width="14" height="9.2" rx="2" stroke="var(--ink-primary)" stroke-width="1.6"/>
+            <path d="M9.5 18.2H14.5" stroke="var(--indigo)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">ShowScreen</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#ai">AI &amp; MCP</a>
+        <a href="#security">Security</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch color theme" title="Switch Light / Dark theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="pill">
+        <span class="dot"></span>
+        <span>Peer-to-peer · End-to-end encrypted · MIT open source</span>
+      </div>
+
+      <h1>Show your screen<br/>in 10 seconds.</h1>
+      <p class="lead">
+        Free remote support built for real people and AI helpers. No account, no install wizard.
+        Open ShowScreen, read a 6-digit code over the phone, and approve every step.
+      </p>
+
+      <div class="cta-row">
+        <a id="primary-dl" class="btn btn-primary" href="#downloads">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/>
+          </svg>
+          <span id="primary-dl-label">Download ShowScreen</span>
+        </a>
+        <a class="btn btn-secondary" href="#how">See how it works</a>
+      </div>
+
+      <p class="dl-meta" id="dl-meta">
+        Also for
+        <button class="link-btn" data-os="windows" type="button">Windows</button> ·
+        <button class="link-btn" data-os="macos" type="button">macOS</button> ·
+        <button class="link-btn" data-os="linux" type="button">Linux</button>
+        <span class="sep">·</span>
+        <span>No account required</span>
+      </p>
+
+      <div class="stage">
+        <div class="stage-bar">
+          <div class="segmented" role="tablist" aria-label="App views">
+            <button class="seg-btn active" role="tab" aria-selected="true" data-shot="home" type="button">Home</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-shot="host" type="button">6-digit phone code</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-shot="viewer" type="button">Live P2P + AI vision</button>
+          </div>
+          <span class="stage-hint" id="stage-caption">Native Rust app · Dark &amp; Light themes</span>
+        </div>
+
+        <div class="stage-frame">
+          <img id="stage-img" src="/assets/screens/home.png" alt="ShowScreen desktop interface" width="960" height="620" loading="eager" />
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section container">
+      <div class="section-head">
+        <span class="eyebrow">Zero friction</span>
+        <h2>Built so anyone can share a screen over the phone.</h2>
+        <p>No confusing IDs, no background daemons, no subscription popups.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="step-num">01</span>
+          <h3>Open one file</h3>
+          <p>Download ShowScreen for Windows, macOS, or Linux and double-click it. Nothing installs in the background and no account is asked.</p>
+        </article>
+
+        <article class="card">
+          <span class="step-num">02</span>
+          <h3>Read 6 digits aloud</h3>
+          <p>Click <strong>Start sharing</strong> and read the 6-digit code over the phone. It expires after 5 minutes and works exactly once.</p>
+          <div class="mini-code" aria-label="Example 6-digit code">
+            <span>4</span><span>8</span><span>2</span><i class="code-gap"></i><span>9</span><span>1</span><span>7</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="step-num">03</span>
+          <h3>Stay in full control</h3>
+          <p>Confirm the 4-character check code before a single pixel leaves your screen. Sessions start <strong>View Only</strong>, and pressing <kbd>Esc</kbd> twice freezes control immediately.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ai" class="section container">
+      <div class="split">
+        <div class="split-copy">
+          <span class="eyebrow">For helpers &amp; engineers</span>
+          <h2>Attach your local AI to any remote session.</h2>
+          <p>
+            ShowScreen ships a standard local <strong>MCP server</strong> and CLI bridge. Your AI sees crisp frames, reads the remote accessibility tree (with passwords automatically redacted), highlights where to click, or drives with your approval.
+          </p>
+
+          <ul class="modes">
+            <li><span class="tag">Off</span> Pure human remote support, zero AI access.</li>
+            <li><span class="tag">Copilot</span> Read-only vision, UI tree, and visual screen highlights.</li>
+            <li><span class="tag">Supervised</span> AI proposes clicks or text; you approve each step.</li>
+            <li><span class="tag">Autonomous</span> Full AI control while Host stays in Control mode. <kbd>Esc</kbd> freezes instantly.</li>
+          </ul>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-title">MCP configuration (Claude Code, Codex, Cursor)</span>
+            <button id="copy-mcp" class="btn-mini" type="button">Copy</button>
+          </div>
+          <pre id="mcp-snippet"><code>{
+  "mcpServers": {
+    "showscreen": {
+      "command": "showscreen",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+          <div class="code-foot">
+            <span>CLI equivalent:</span>
+            <code>showscreen join "482 917"</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section container">
+      <div class="section-head">
+        <span class="eyebrow">Architecture</span>
+        <h2>Direct P2P by default. Host-enforced safety.</h2>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3>End-to-end encrypted QUIC</h3>
+          <p>Built on <code>iroh</code> peer-to-peer transport with automatic encrypted relay fallback behind strict NATs. Use <code>--lan-only</code> or a custom relay for full sovereignty.</p>
+        </article>
+
+        <article class="card">
+          <h3>Ephemeral 6-digit directory</h3>
+          <p>The code worker holds a 6-digit code in memory for 5 minutes and burns it on first lookup. Zero screen pixels, clicks, or logs ever touch the server.</p>
+        </article>
+
+        <article class="card">
+          <h3>Password fields blocked automatically</h3>
+          <p>AI text input is blocked on password fields, accessibility values are scrubbed to <code>[REDACTED]</code>, and AI can hand control back to the user with a single prompt.</p>
+        </article>
+
+        <article class="card">
+          <h3>Audit log &amp; instant privacy shield</h3>
+          <p>Every human and AI action is logged live on the host. One click blanks the stream behind a calm Privacy Shield without disconnecting.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="downloads" class="section container">
+      <div class="dl-panel">
+        <div>
+          <span class="eyebrow">Downloads</span>
+          <h2>Get ShowScreen</h2>
+          <p class="dl-panel-sub">Single native Rust binary. MIT license. Zero telemetry.</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card" data-os-card="windows">
+            <div class="dl-os">Windows (x64)</div>
+            <p class="dl-note">Single portable .exe · No installer</p>
+            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-windows-x64.exe" download>Download .exe</a>
+          </div>
+
+          <div class="dl-card" data-os-card="macos">
+            <div class="dl-os">macOS (Apple Silicon)</div>
+            <p class="dl-note">Native ShowScreen.app · macOS 13+</p>
+            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-macos-arm64.zip" download>Download .zip</a>
+          </div>
+
+          <div class="dl-card" data-os-card="linux">
+            <div class="dl-os">Linux (x86_64)</div>
+            <p class="dl-note">Single binary · Wayland &amp; X11</p>
+            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-linux-x86_64.tar.gz" download>Download .tar.gz</a>
+          </div>
+        </div>
+        <p class="dl-meta" style="margin: 18px 0 0; text-align: left;">
+          <a class="link-btn" href="/downloads/SHA256SUMS.txt">SHA-256 checksums</a>
+          <span class="sep">·</span>
+          <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen" rel="noopener">Source code on GitHub</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>ShowScreen · Free &amp; open source (MIT) · <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen" rel="noopener">GitHub</a></span>
+    <span class="footer-right">No accounts · No tracking · No subscriptions</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

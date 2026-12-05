@@ -1,0 +1,50 @@
+[package]
+name = "showscreen"
+version = "1.0.0"
+edition = "2024"
+description = "Open-source cross-platform P2P remote support with native AI debugging (vision, accessibility tree, cursor, keyboard)."
+license = "MIT"
+repository = "https://github.com/Solar-Beam-Studio/showscreen"
+keywords = ["remote-desktop", "p2p", "quic", "mcp", "ai-agent"]
+categories = ["network-programming", "gui", "command-line-utilities"]
+
+[lib]
+name = "showscreen"
+path = "src/lib.rs"
+
+[[bin]]
+name = "showscreen"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "net", "signal"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+iroh = "1.6"
+iroh-tickets = "1.0"
+openh264 = "0.9"
+zstd = "0.13"
+image = { version = "0.25", default-features = false, features = ["png"] }
+base64 = "0.22"
+blake3 = "1.8"
+rand = "0.9"
+data-encoding = "2"
+directories = "6"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
+arboard = "3"
+enigo = "0.6"
+xcap = "0.9"
+egui = "0.38"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
