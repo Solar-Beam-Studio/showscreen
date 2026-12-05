@@ -18,7 +18,7 @@
     if (activeShot === "home") {
       stageImg.src = theme === "light" ? "/assets/screens/home-light.png" : "/assets/screens/home.png";
     } else if (activeShot === "host") {
-      stageImg.src = "/assets/screens/host.png";
+      stageImg.src = theme === "light" ? "/assets/screens/host-light.png" : "/assets/screens/host.png";
     } else {
       stageImg.src = "/assets/screens/viewer.png";
     }
