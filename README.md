@@ -9,9 +9,28 @@
 [![Website](https://img.shields.io/badge/download-showscreen.org-111318)](https://showscreen.org)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-4c566a)](https://showscreen.org)
 
-Open-source, cross-platform peer-to-peer remote support built in Rust, with 6-digit phone codes and native AI debugging on the helper's machine.
+Open-source, cross-platform peer-to-peer remote support built in Rust (a lightweight MIT alternative to TeamViewer and AnyDesk), with 6-digit phone codes and native AI debugging (MCP + CLI) on the helper's machine.
 
 **Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
+
+```sh
+# macOS & Linux (TLS 1.2+ and SHA-256 verified)
+curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell, TLS 1.2+ and SHA-256 verified)
+irm https://showscreen.org/install.ps1 | iex
+```
+
+| Feature | ShowScreen | TeamViewer / AnyDesk | RustDesk |
+| --- | --- | --- | --- |
+| Account or sign-up required | **Never** | Yes / commercial popups | Optional |
+| 6-digit single-use phone codes | **Yes (5-min TTL, burned on use)** | Permanent 9-digit IDs | Permanent 9-digit IDs |
+| Direct P2P QUIC + E2E encrypted relay | **Built-in (`iroh`)** | Proprietary relay | Self-hosted / relay |
+| Native AI debugging (MCP + CLI) | **Built-in (`showscreen mcp`)** | No | No |
+| Password-field redaction & double-Esc panic | **Host-enforced by default** | No | No |
+| License | **MIT** | Proprietary | AGPL-3.0 |
 
 ### macOS (vanilla Sequoia, Apple Silicon)
 ![ShowScreen on vanilla macOS Sequoia](docs/macos-home.png)

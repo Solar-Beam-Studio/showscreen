@@ -1,0 +1,40 @@
+# ShowScreen
+
+> Open-source, cross-platform peer-to-peer remote support built in Rust, with 6-digit phone codes and native AI debugging (MCP + CLI). MIT licensed, zero accounts, zero tracking.
+
+- Website: https://showscreen.org
+- Source & Releases: https://github.com/Solar-Beam-Studio/showscreen
+- License: MIT
+
+## Install (SHA-256 verified)
+
+- macOS & Linux: `curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh`
+- Windows (PowerShell): `irm https://showscreen.org/install.ps1 | iex`
+- Direct downloads & checksums:
+  - https://showscreen.org/downloads/showscreen-windows-x64.exe
+  - https://showscreen.org/downloads/showscreen-macos-arm64.zip
+  - https://showscreen.org/downloads/showscreen-linux-x86_64.tar.gz
+  - https://showscreen.org/downloads/SHA256SUMS.txt
+
+## AI & MCP Integration
+
+Attach any local MCP-compatible AI agent (Claude Code, Codex, Cursor, Glyphae) to a live remote ShowScreen session on the helper's machine without installing AI tools or API keys on the remote computer:
+
+```json
+{
+  "mcpServers": {
+    "showscreen": {
+      "command": "showscreen",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+CLI commands: `showscreen ai status`, `showscreen ai shot`, `showscreen ai tree`, `showscreen ai highlight`, `showscreen ai click`, `showscreen ai type`, `showscreen ai ask`.
+
+## Security Model
+
+- Direct end-to-end encrypted QUIC P2P (`iroh`) with automatic encrypted relay fallback (`--lan-only` and custom `--relay` supported).
+- Ephemeral 6-digit phone codes (`code.showscreen.org`) expire after 5 minutes and burn on first lookup; no pixels, inputs, or logs touch the directory.
+- Host-enforced approval with 4-character verification code, View Only / Guide / Full Control modes, Privacy Pause shield, automatic password-field redaction, double-Esc panic stop, and live audit log.
