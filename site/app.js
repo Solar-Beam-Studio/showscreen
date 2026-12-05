@@ -87,6 +87,14 @@
     setTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
   });
 
+  function track(name, props) {
+    try {
+      if (window.zenhook && typeof window.zenhook.track === "function") {
+        window.zenhook.track(name, props);
+      }
+    } catch {}
+  }
+
   segBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeShot = btn.dataset.shot;
@@ -95,6 +103,7 @@
         b.classList.toggle("active", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
+      if (activeShot === "demo") track("demo_play");
       applyShot();
     });
   });
@@ -159,11 +168,13 @@
   }
   primaryBtn.addEventListener("click", () => {
     if (osTipEl) osTipEl.hidden = false;
+    track("download", { os: activeOS, source: "hero" });
   });
   document.querySelectorAll("[data-dl-os]").forEach((a) => {
     a.addEventListener("click", () => {
       selectOS(a.dataset.dlOs);
       if (osTipEl) osTipEl.hidden = false;
+      track("download", { os: a.dataset.dlOs, source: "card" });
     });
   });
   osTabs.forEach((btn) => {
@@ -183,6 +194,7 @@
     try {
       await navigator.clipboard.writeText(installCmd.textContent);
       copyInstall.textContent = "Copied";
+      track("copy_install", { os: activeOS, source: "hero" });
       setTimeout(() => { copyInstall.textContent = "Copy"; }, 1800);
     } catch {}
   });
@@ -199,9 +211,11 @@
   };
   const mcpTabs = [...document.querySelectorAll(".mcp-tab")];
   const mcpTextEl = document.getElementById("mcp-snippet");
+  let activeMcp = "claude";
   mcpTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const key = tab.dataset.mcp;
+      activeMcp = key;
       mcpTabs.forEach((t) => {
         const on = t === tab;
         t.classList.toggle("active", on);
@@ -218,6 +232,7 @@
     try {
       await navigator.clipboard.writeText(mcpTextEl.innerText);
       copyMcp.textContent = "Copied";
+      track("copy_mcp", { client: activeMcp });
       setTimeout(() => { copyMcp.textContent = "Copy"; }, 1800);
     } catch {}
   });
@@ -228,6 +243,8 @@
       try {
         await navigator.clipboard.writeText(btn.dataset.cmd);
         btn.textContent = "Copied command";
+        const cardOs = btn.closest("[data-os-card]")?.dataset.osCard || activeOS;
+        track("copy_install", { os: cardOs, source: "card" });
         setTimeout(() => { btn.textContent = prev; }, 1800);
       } catch {}
     });
