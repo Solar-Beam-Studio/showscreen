@@ -37,7 +37,19 @@ ShowScreen is designed for two people at once:
 
 ## Quick start
 
-Launch the desktop app:
+Install with one command (verifies SHA-256 and adds the desktop app shortcut automatically):
+
+```sh
+# Linux & macOS
+curl -fsSL https://showscreen.org/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://showscreen.org/install.ps1 | iex
+```
+
+Or download directly from [showscreen.org](https://showscreen.org) and launch the desktop app:
 
 ```sh
 showscreen

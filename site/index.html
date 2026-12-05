@@ -82,8 +82,14 @@
         </a>
       </div>
 
+      <div class="install-bar" role="region" aria-label="One-line install command">
+        <span class="install-prompt" id="install-prompt" aria-hidden="true">$</span>
+        <code class="install-cmd" id="install-cmd">curl -fsSL https://showscreen.org/install.sh | sh</code>
+        <button id="copy-install" class="btn-mini" type="button">Copy</button>
+      </div>
+
       <p class="dl-meta" id="dl-meta">
-        Also for
+        Switch OS:
         <button class="link-btn" data-os="windows" type="button">Windows</button> ·
         <button class="link-btn" data-os="macos" type="button">macOS</button> ·
         <button class="link-btn" data-os="linux" type="button">Linux</button>
@@ -216,20 +222,23 @@
         <div class="dl-grid">
           <div class="dl-card" data-os-card="windows">
             <div class="dl-os">Windows (x64)</div>
-            <p class="dl-note">Single portable .exe · No installer</p>
+            <p class="dl-note">Single portable .exe or PowerShell 1-liner</p>
             <a class="btn btn-primary btn-sm" href="/downloads/showscreen-windows-x64.exe" download>Download .exe</a>
+            <button class="btn btn-secondary btn-sm copy-cmd" data-cmd="irm https://showscreen.org/install.ps1 | iex" type="button">Copy PowerShell install</button>
           </div>
 
           <div class="dl-card" data-os-card="macos">
             <div class="dl-os">macOS (Apple Silicon)</div>
-            <p class="dl-note">Native ShowScreen.app · macOS 13+</p>
-            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-macos-arm64.zip" download>Download .zip</a>
+            <p class="dl-note">Native ShowScreen.app or 1-line install</p>
+            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
+            <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-macos-arm64.zip" download>Download .zip</a>
           </div>
 
           <div class="dl-card" data-os-card="linux">
             <div class="dl-os">Linux (x86_64)</div>
-            <p class="dl-note">Single binary · Wayland &amp; X11</p>
-            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-linux-x86_64.tar.gz" download>Download .tar.gz</a>
+            <p class="dl-note">Installs binary + desktop menu entry</p>
+            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
+            <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-linux-x86_64.tar.gz" download>Download .tar.gz</a>
           </div>
         </div>
         <p class="dl-meta" style="margin: 18px 0 0; text-align: left;">

@@ -64,6 +64,9 @@
   const os = detectOS();
   const primaryBtn = document.getElementById("primary-dl");
   const primaryLabel = document.getElementById("primary-dl-label");
+  const installPrompt = document.getElementById("install-prompt");
+  const installCmd = document.getElementById("install-cmd");
+  const copyInstall = document.getElementById("copy-install");
   const osCards = [...document.querySelectorAll("[data-os-card]")];
 
   function selectOS(target) {
@@ -72,22 +75,34 @@
       primaryLabel.textContent = "Download for Windows";
       primaryBtn.setAttribute("href", "/downloads/showscreen-windows-x64.exe");
       primaryBtn.setAttribute("download", "");
+      installPrompt.textContent = "PS>";
+      installCmd.textContent = "irm https://showscreen.org/install.ps1 | iex";
     } else if (target === "macos") {
       primaryLabel.textContent = "Download for macOS";
       primaryBtn.setAttribute("href", "/downloads/showscreen-macos-arm64.zip");
       primaryBtn.setAttribute("download", "");
+      installPrompt.textContent = "$";
+      installCmd.textContent = "curl -fsSL https://showscreen.org/install.sh | sh";
     } else {
       primaryLabel.textContent = "Download for Linux";
       primaryBtn.setAttribute("href", "/downloads/showscreen-linux-x86_64.tar.gz");
       primaryBtn.setAttribute("download", "");
+      installPrompt.textContent = "$";
+      installCmd.textContent = "curl -fsSL https://showscreen.org/install.sh | sh";
     }
   }
 
   selectOS(os);
+  copyInstall.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(installCmd.textContent);
+      copyInstall.textContent = "Copied";
+      setTimeout(() => { copyInstall.textContent = "Copy"; }, 1800);
+    } catch {}
+  });
   document.querySelectorAll("[data-os]").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectOS(btn.dataset.os);
-      document.getElementById("downloads").scrollIntoView({ behavior: "smooth" });
     });
   });
 
