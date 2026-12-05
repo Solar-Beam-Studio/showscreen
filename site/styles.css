@@ -276,7 +276,8 @@ h1 {
 
 .install-bar {
   margin: 18px auto 0;
-  max-width: 560px;
+  width: fit-content;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -289,7 +290,7 @@ h1 {
 
 .install-prompt {
   font-family: "Geist Mono", monospace;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--indigo);
   user-select: none;
   flex: none;
@@ -302,11 +303,13 @@ h1 {
   border: none;
   background: transparent;
   padding: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--ink-primary);
   overflow-x: auto;
   white-space: nowrap;
+  scrollbar-width: none;
 }
+.install-cmd::-webkit-scrollbar { display: none; }
 
 .dl-meta {
   margin: 14px 0 42px;
