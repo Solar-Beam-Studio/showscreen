@@ -29,7 +29,7 @@ main() {
     name="$2"
     sums="$TMP_DIR/SHA256SUMS.txt"
     fetch "$BASE_URL/SHA256SUMS.txt" -o "$sums" || die "could not fetch SHA256SUMS.txt"
-    expected="$(awk -v f="$name" '$2 == f { print $1; exit }' "$sums")"
+    expected="$(awk -v f="$name" '{ gsub(/\r/, ""); sub(/^\*/, "", $2); if ($2 == f) { print tolower($1); exit } }' "$sums")"
     case "$expected" in
       [0-9a-fA-F][0-9a-fA-F]*) ;;
       *) die "missing SHA-256 entry for $name in SHA256SUMS.txt" ;;
@@ -86,7 +86,7 @@ main() {
 Type=Application
 Name=ShowScreen
 Comment=Peer-to-peer remote support with built-in AI debugging
-Exec=$BIN_DIR/showscreen
+Exec="$BIN_DIR/showscreen"
 Icon=$ICON_VALUE
 Terminal=false
 Categories=Network;RemoteAccess;Utility;
@@ -126,10 +126,14 @@ DESK
       curl --proto '=https' --tlsv1.2 -fL --progress-bar "$BASE_URL/$ASSET" -o "$TMP_DIR/$ASSET"
       verify_sha256 "$TMP_DIR/$ASSET" "$ASSET"
 
-      ditto -x -k "$TMP_DIR/$ASSET" "$TMP_DIR" 2>/dev/null || unzip -q "$TMP_DIR/$ASSET" -d "$TMP_DIR"
-      [ -d "$TMP_DIR/ShowScreen.app" ] || die "archive missing ShowScreen.app"
+      ditto -x -k "$TMP_DIR/$ASSET" "$TMP_DIR/extracted" 2>/dev/null || unzip -q "$TMP_DIR/$ASSET" -d "$TMP_DIR/extracted"
+      [ -d "$TMP_DIR/extracted/ShowScreen.app" ] && [ ! -L "$TMP_DIR/extracted/ShowScreen.app" ] \
+        || die "archive missing ShowScreen.app"
+      if find "$TMP_DIR/extracted/ShowScreen.app" -type l | grep -q .; then
+        die "unexpected symlink inside extracted ShowScreen.app"
+      fi
       rm -rf "$DEST_APPS/ShowScreen.app"
-      mv "$TMP_DIR/ShowScreen.app" "$DEST_APPS/ShowScreen.app"
+      mv "$TMP_DIR/extracted/ShowScreen.app" "$DEST_APPS/ShowScreen.app"
       ln -sf "$DEST_APPS/ShowScreen.app/Contents/MacOS/showscreen" "$BIN_DIR/showscreen"
 
       say "installed $DEST_APPS/ShowScreen.app and linked $BIN_DIR/showscreen."

@@ -26,7 +26,7 @@ This runs formatting (`cargo fmt --check`), Clippy (`cargo clippy --all-targets 
 - `src/transport.rs` & `src/protocol.rs`: QUIC peer-to-peer transport (`iroh`) and binary control/video framing
 - `src/rendezvous.rs` & `worker/`: ephemeral 6-digit phone code directory (Cloudflare Durable Object)
 - `src/capture.rs`, `src/codec.rs`, `src/input.rs`, `src/a11y.rs`: screen capture, H.264/lossless video, input injection, accessibility tree + password redaction
-- `src/ai_bridge.rs` & `src/mcp.rs`: helper-side local MCP server and CLI bridge for AI agents
+- `src/ai_bridge.rs`: helper-side local MCP server (`showscreen mcp`) and CLI bridge (`showscreen ai`) for AI agents
 
 ## Pull Requests
 

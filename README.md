@@ -11,7 +11,7 @@
 
 Open-source, cross-platform peer-to-peer remote support built in Rust (a lightweight MIT alternative to TeamViewer and AnyDesk), with 6-digit phone codes and native AI debugging (MCP + CLI) on the helper's machine.
 
-**Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
+**Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [Watch 22s live demo](https://showscreen.org/#demo) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
 
 ```sh
 # macOS & Linux (TLS 1.2+ and SHA-256 verified)
@@ -26,10 +26,12 @@ irm https://showscreen.org/install.ps1 | iex
 | Feature | ShowScreen | TeamViewer / AnyDesk | RustDesk |
 | --- | --- | --- | --- |
 | Account or sign-up required | **Never** | Yes / commercial popups | Optional |
-| 6-digit single-use phone codes | **Yes (5-min TTL, burned on use)** | Permanent 9-digit IDs | Permanent 9-digit IDs |
+| Attended support (6-digit single-use codes) | **Yes (5-min TTL, burned on use)** | Permanent 9-digit IDs | Permanent 9-digit IDs |
 | Direct P2P QUIC + E2E encrypted relay | **Built-in (`iroh`)** | Proprietary relay | Self-hosted / relay |
 | Native AI debugging (MCP + CLI) | **Built-in (`showscreen mcp`)** | No | No |
 | Password-field redaction & double-Esc panic | **Host-enforced by default** | No | No |
+| Unattended background daemon | No (by design: host approves every session) | Yes | Yes |
+| File transfer & remote audio | Not yet (v1.0) | Yes | Yes |
 | License | **MIT** | Proprietary | AGPL-3.0 |
 
 ### macOS (vanilla Sequoia, Apple Silicon)
@@ -52,8 +54,9 @@ ShowScreen is designed for two people at once:
 
 ## Why ShowScreen
 
-- **6-digit phone codes + direct P2P**: short codes (`482 917`) live in memory on a tiny ephemeral directory (`code.showscreen.org`) for 5 minutes and are burned on first lookup. Zero screen pixels, clicks, or logs ever touch the server. Full offline `SHOW-...` tickets and `--lan-only` work with zero directory at all (`SHOWSCREEN_CODE_URL=off`).
-- **Direct P2P + encrypted relay fallback**: built on QUIC (`iroh`). ~85-90% of sessions upgrade transparently to direct machine-to-machine P2P. When strict firewalls or mobile networks block direct connections, traffic stays end-to-end encrypted through a relay (public relays out of the box, or your own relay via `--relay https://...`).
+- **6-digit phone codes + direct P2P**: short codes (`482 917`) live in memory on a tiny ephemeral directory (`code.showscreen.org`) for 5 minutes and are burned on first lookup. Zero screen pixels, clicks, or logs ever touch the server (only the temporary `SHOW-...` ticket transits the lookup). Full offline `SHOW-...` tickets and `--lan-only` work with zero directory at all (`SHOWSCREEN_CODE_URL=off`).
+- **Direct P2P + encrypted relay fallback**: built on QUIC (`iroh`). Sessions upgrade transparently to direct machine-to-machine P2P whenever NATs allow; behind strict symmetric NATs or corporate firewalls, traffic stays end-to-end encrypted through a relay (public relays out of the box, or your own `iroh-relay` via `--relay https://...`).
+- **Attended support by design**: no permanent IDs to leak, no background daemon eating RAM, and no "commercial use suspected" popups. First-run OS notes: Windows portable `.exe` runs without admin rights (so Windows UAC elevation dialogs require a manual host click; unsigned v1.0 builds may show SmartScreen -> *More info* -> *Run anyway*); macOS prebuilt is Apple Silicon (`arm64`) and requests Screen Recording + Accessibility permissions once; Linux prebuilt targets `x86_64` (`glibc 2.31+`, Wayland & X11). Intel Mac and Linux `arm64` build directly via `cargo install --git https://github.com/Solar-Beam-Studio/showscreen`.
 - **Safety by default**:
   - One-time session code + 4-character verification code displayed on both screens.
   - Every connection requires explicit host approval.
@@ -101,12 +104,14 @@ showscreen join 482917 --headless --ai-mode supervised
 
 ## Connect your AI (MCP)
 
-Print the ready-to-paste MCP configuration for your AI client (or click **Copy MCP** inside the ShowScreen viewer bar):
+`showscreen mcp` attaches to your active local ShowScreen viewer/join session (connect first in the GUI or run `showscreen join "482 917" --ai-mode supervised`). Read-only vision, accessibility tree, and screen highlights work in **View only** / **Guide** + **Copilot**; clicks and typing require Host **Full control** + Helper **Supervised** or **Auto**.
 
+**Claude Code**
 ```sh
-showscreen mcp-config
+claude mcp add showscreen -- showscreen mcp
 ```
 
+**Cursor (`~/.cursor/mcp.json`)** (or run `showscreen mcp-config` to print JSON):
 ```json
 {
   "mcpServers": {
@@ -117,6 +122,15 @@ showscreen mcp-config
   }
 }
 ```
+
+**Codex (`~/.codex/config.toml`)**:
+```toml
+[mcp_servers.showscreen]
+command = "showscreen"
+args = ["mcp"]
+```
+
+> **Note:** Use the 1-line installer above so `showscreen` is on your `PATH`, or pass the full binary path to `command`. Accessibility values for password fields are redacted to `[REDACTED]` and AI typing is blocked on password fields; screen frames sent to vision models are not pixel-redacted, so toggle **Privacy Pause** before opening terminals with `.env` files or password managers.
 
 ### Exposed AI tools
 
@@ -149,10 +163,9 @@ showscreen ai ask "Please type your Wi-Fi password and click Done"
 
 ## Self-hosted relay (optional)
 
-ShowScreen works out of the box with zero servers to operate. If you want your own relay on a small VPS (for example to keep all fallback traffic in a specific region):
+ShowScreen works out of the box with zero servers to operate. If you want your own relay on a small VPS (for example to keep all fallback traffic in a specific region), deploy [`iroh-relay`](https://github.com/n0-computer/iroh) behind HTTPS (ports 443 TCP / 3478 UDP STUN) and pass:
 
 ```sh
-# Run an iroh-relay instance on your server, then pass:
 showscreen --relay https://relay.your-domain.com
 ```
 

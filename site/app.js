@@ -2,9 +2,13 @@
   const html = document.documentElement;
   const themeBtn = document.getElementById("theme-toggle");
   const stageImg = document.getElementById("stage-img");
+  const stageVideo = document.getElementById("stage-video");
+  const stageOsBar = document.getElementById("stage-os-bar");
   const stageCaption = document.getElementById("stage-caption");
   const segBtns = [...document.querySelectorAll(".seg-btn")];
   const osTabs = [...document.querySelectorAll(".os-tab")];
+  const osTipEl = document.getElementById("os-tip");
+  const toggleOsTipBtn = document.getElementById("toggle-os-tip");
 
   const osLabels = {
     macos: "vanilla macOS Sequoia (Apple Silicon)",
@@ -12,11 +16,30 @@
     linux: "vanilla Ubuntu 24.04 LTS (GNOME)",
   };
 
+  const osTips = {
+    windows: "<strong>Windows first run:</strong> Because v1.0 is an unsigned portable binary, SmartScreen may say <em>Windows protected your PC</em>. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Runs without admin rights (UAC prompts require a manual host click).",
+    macos: "<strong>macOS first run (Apple Silicon):</strong> Open the .zip and drag <code>ShowScreen.app</code> to Applications. If Gatekeeper blocks an unsigned build, <strong>Control-click ShowScreen -> Open</strong> (or Privacy &amp; Security -> Open Anyway), then grant Screen Recording once.",
+    linux: "<strong>Linux (x86_64, glibc 2.31+):</strong> Works on Wayland and X11 with zero root privileges or background daemon. The 1-line installer verifies SHA-256 and adds ShowScreen to your app launcher.",
+  };
+
   let activeShot = "home";
   let activeOS = "macos";
 
   function applyShot() {
     const theme = html.getAttribute("data-theme") || "dark";
+    const isDemo = activeShot === "demo";
+    if (stageVideo) {
+      stageVideo.hidden = !isDemo;
+      stageImg.hidden = isDemo;
+      if (stageOsBar) stageOsBar.style.opacity = isDemo || activeShot === "viewer" ? "0.45" : "1";
+      if (isDemo) {
+        stageVideo.play().catch(() => {});
+        stageCaption.textContent = "Real live P2P + AI debugging demo · Start sharing -> 6-digit code -> AI highlight & click";
+        return;
+      } else {
+        stageVideo.pause();
+      }
+    }
     if (activeShot === "viewer") {
       stageImg.src = "/assets/screens/viewer.png";
       stageCaption.textContent = "Direct QUIC P2P stream · Pixel-aligned AI highlight & cursor";
@@ -118,13 +141,34 @@
       installPrompt.textContent = "$";
       installCmd.textContent = "curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh";
     }
+    if (osTipEl) {
+      osTipEl.innerHTML = osTips[target] || osTips.linux;
+    }
     applyShot();
   }
 
   selectOS(os);
+  if (window.location.hash === "#demo") {
+    const demoBtn = segBtns.find((b) => b.dataset.shot === "demo");
+    if (demoBtn) demoBtn.click();
+  }
+  if (toggleOsTipBtn && osTipEl) {
+    toggleOsTipBtn.addEventListener("click", () => {
+      osTipEl.hidden = !osTipEl.hidden;
+    });
+  }
+  primaryBtn.addEventListener("click", () => {
+    if (osTipEl) osTipEl.hidden = false;
+  });
+  document.querySelectorAll("[data-dl-os]").forEach((a) => {
+    a.addEventListener("click", () => {
+      selectOS(a.dataset.dlOs);
+      if (osTipEl) osTipEl.hidden = false;
+    });
+  });
   osTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (activeShot === "viewer") {
+      if (activeShot === "viewer" || activeShot === "demo") {
         activeShot = "home";
         segBtns.forEach((b) => {
           const on = b.dataset.shot === "home";
@@ -148,11 +192,31 @@
     });
   });
 
+  const mcpSnippets = {
+    claude: "claude mcp add showscreen -- showscreen mcp",
+    cursor: '{\n  "mcpServers": {\n    "showscreen": {\n      "command": "showscreen",\n      "args": ["mcp"]\n    }\n  }\n}',
+    codex: '[mcp_servers.showscreen]\ncommand = "showscreen"\nargs = ["mcp"]',
+  };
+  const mcpTabs = [...document.querySelectorAll(".mcp-tab")];
+  const mcpTextEl = document.getElementById("mcp-snippet");
+  mcpTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.dataset.mcp;
+      mcpTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (mcpTextEl && mcpSnippets[key]) {
+        mcpTextEl.querySelector("code").textContent = mcpSnippets[key];
+      }
+    });
+  });
+
   const copyMcp = document.getElementById("copy-mcp");
-  const mcpText = document.getElementById("mcp-snippet").innerText;
   copyMcp.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(mcpText);
+      await navigator.clipboard.writeText(mcpTextEl.innerText);
       copyMcp.textContent = "Copied";
       setTimeout(() => { copyMcp.textContent = "Copy"; }, 1800);
     } catch {}

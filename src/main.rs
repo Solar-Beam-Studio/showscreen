@@ -81,6 +81,7 @@ enum AiModeArg {
     Off,
     Copilot,
     Supervised,
+    #[value(alias = "autonomous")]
     Auto,
 }
 
@@ -97,7 +98,7 @@ impl From<AiModeArg> for AiMode {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    /// Share this screen and print a one-time SHOW-... code.
+    /// Share this screen and print a 6-digit phone code (or offline SHOW-... ticket).
     Host {
         #[arg(long)]
         name: Option<String>,
@@ -116,7 +117,7 @@ enum Commands {
         #[arg(long)]
         lossless: bool,
     },
-    /// Join a remote screen using a SHOW-... code.
+    /// Join a remote screen using a 6-digit phone code or offline SHOW-... ticket.
     Join {
         code: String,
         #[arg(long)]

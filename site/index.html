@@ -119,17 +119,22 @@
         <button class="link-btn" data-os="macos" type="button">macOS</button> ·
         <button class="link-btn" data-os="linux" type="button">Linux</button>
         <span class="sep">·</span>
+        <button class="link-btn" id="toggle-os-tip" type="button">First-time open note</button>
+        <span class="sep">·</span>
         <span>No account required</span>
       </p>
 
-      <div class="stage">
+      <div class="os-tip" id="os-tip" hidden></div>
+
+      <div class="stage" id="demo">
         <div class="stage-bar">
           <div class="segmented" role="tablist" aria-label="App views">
             <button class="seg-btn active" role="tab" aria-selected="true" data-shot="home" type="button">Home</button>
             <button class="seg-btn" role="tab" aria-selected="false" data-shot="host" type="button">6-digit phone code</button>
             <button class="seg-btn" role="tab" aria-selected="false" data-shot="viewer" type="button">Live P2P + AI vision</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-shot="demo" type="button">Demo video</button>
           </div>
-          <div class="segmented stage-os" role="tablist" aria-label="Operating system">
+          <div class="segmented stage-os" id="stage-os-bar" role="tablist" aria-label="Operating system">
             <button class="os-tab" role="tab" aria-selected="false" data-stage-os="macos" type="button">macOS</button>
             <button class="os-tab" role="tab" aria-selected="false" data-stage-os="windows" type="button">Windows 11</button>
             <button class="os-tab" role="tab" aria-selected="false" data-stage-os="linux" type="button">Ubuntu</button>
@@ -138,6 +143,10 @@
 
         <div class="stage-frame">
           <img id="stage-img" src="/assets/screens/macos-home.png" alt="ShowScreen running on vanilla macOS, Windows 11, and Ubuntu Linux" loading="eager" />
+          <video id="stage-video" hidden playsinline controls loop muted preload="metadata" poster="/assets/demo-poster.png">
+            <source src="/assets/demo.webm" type="video/webm" />
+            <source src="/assets/demo.mp4" type="video/mp4" />
+          </video>
         </div>
         <p class="stage-caption" id="stage-caption">Captured live on vanilla macOS Sequoia · Carbon Dark &amp; Porcelain Light</p>
       </div>
@@ -153,8 +162,8 @@
       <div class="grid-3">
         <article class="card">
           <span class="step-num">01</span>
-          <h3>Open one file</h3>
-          <p>Download ShowScreen for Windows, macOS, or Linux and double-click it. Nothing installs in the background and no account is asked.</p>
+          <h3>Open one app</h3>
+          <p>Run the portable binary directly (or install in one command). No background daemon, no permanent ID to leak, and no account or "commercial use" popup.</p>
         </article>
 
         <article class="card">
@@ -180,33 +189,32 @@
           <span class="eyebrow">For helpers &amp; engineers</span>
           <h2>Attach your local AI to any remote session.</h2>
           <p>
-            ShowScreen ships a standard local <strong>MCP server</strong> and CLI bridge. Your AI sees crisp frames, reads the remote accessibility tree (with passwords automatically redacted), highlights where to click, or drives with your approval.
+            ShowScreen ships a standard local <strong>MCP server</strong> and CLI bridge on the helper's machine. Connect to the remote session first, then attach your AI to see live frames, read the accessibility tree (password fields redacted), highlight where to click, or drive with your approval.
           </p>
 
           <ul class="modes">
             <li><span class="tag">Off</span> Pure human remote support, zero AI access.</li>
-            <li><span class="tag">Copilot</span> Read-only vision, UI tree, and visual screen highlights.</li>
-            <li><span class="tag">Supervised</span> AI proposes clicks or text; you approve each step.</li>
-            <li><span class="tag">Autonomous</span> Full AI control while Host stays in Control mode. <kbd>Esc</kbd> freezes instantly.</li>
+            <li><span class="tag">Copilot</span> Read-only vision, UI tree, and screen highlights (works in View / Guide).</li>
+            <li><span class="tag">Supervised</span> AI proposes clicks or text; you approve each step (requires Host Full control).</li>
+            <li><span class="tag">Auto</span> Live AI control while Host stays in Full control. <kbd>Esc</kbd> freezes instantly.</li>
           </ul>
         </div>
 
         <div class="code-card">
           <div class="code-head">
-            <span class="code-title">MCP configuration (Claude Code, Codex, Cursor)</span>
+            <div class="mcp-tabs" role="tablist" aria-label="MCP client">
+              <button class="mcp-tab active" role="tab" aria-selected="true" data-mcp="claude" type="button">Claude Code</button>
+              <button class="mcp-tab" role="tab" aria-selected="false" data-mcp="cursor" type="button">Cursor</button>
+              <button class="mcp-tab" role="tab" aria-selected="false" data-mcp="codex" type="button">Codex</button>
+            </div>
             <button id="copy-mcp" class="btn-mini" type="button">Copy</button>
           </div>
-          <pre id="mcp-snippet"><code>{
-  "mcpServers": {
-    "showscreen": {
-      "command": "showscreen",
-      "args": ["mcp"]
-    }
-  }
-}</code></pre>
+          <pre id="mcp-snippet"><code>claude mcp add showscreen -- showscreen mcp</code></pre>
           <div class="code-foot">
-            <span>CLI equivalent:</span>
-            <code>showscreen join "482 917"</code>
+            <span>2-step flow:</span>
+            <code>showscreen join "482 917" --ai-mode supervised</code>
+            <span>then</span>
+            <code>showscreen ai shot</code>
           </div>
         </div>
       </div>
@@ -226,12 +234,12 @@
 
         <article class="card">
           <h3>Ephemeral 6-digit directory</h3>
-          <p>The code worker holds a 6-digit code in memory for 5 minutes and burns it on first lookup. Zero screen pixels, clicks, or logs ever touch the server.</p>
+          <p>The code worker holds a 6-digit code to <code>SHOW-...</code> mapping in memory for 5 minutes and burns it on first lookup. Zero screen pixels, clicks, or logs touch the server. Pass <code>SHOWSCREEN_CODE_URL=off</code> for 100% offline tickets.</p>
         </article>
 
         <article class="card">
-          <h3>Password fields blocked automatically</h3>
-          <p>AI text input is blocked on password fields, accessibility values are scrubbed to <code>[REDACTED]</code>, and AI can hand control back to the user with a single prompt.</p>
+          <h3>Password guard &amp; vision boundary</h3>
+          <p>AI typing is blocked on password fields and accessibility values are scrubbed to <code>[REDACTED]</code>. Vision frames are not pixel-redacted, so toggle <strong>Privacy Shield</strong> before opening password managers or <code>.env</code> files.</p>
         </article>
 
         <article class="card">
@@ -251,28 +259,33 @@
 
         <div class="dl-grid">
           <div class="dl-card" data-os-card="windows">
-            <div class="dl-os">Windows (x64)</div>
-            <p class="dl-note">Single portable .exe or PowerShell 1-liner</p>
-            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-windows-x64.exe" download>Download .exe</a>
+            <div class="dl-os">Windows 10 / 11 (x64)</div>
+            <p class="dl-note">Single portable DirectX 12 .exe, or PowerShell installer (adds PATH + Start Menu)</p>
+            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-windows-x64.exe" download data-dl-os="windows">Download .exe</a>
             <button class="btn btn-secondary btn-sm copy-cmd" data-cmd="irm https://showscreen.org/install.ps1 | iex" type="button">Copy PowerShell install</button>
           </div>
 
           <div class="dl-card" data-os-card="macos">
             <div class="dl-os">macOS (Apple Silicon)</div>
-            <p class="dl-note">Native ShowScreen.app or 1-line install</p>
-            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
-            <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-macos-arm64.zip" download>Download .zip</a>
+            <p class="dl-note">Native ShowScreen.app (.zip), or 1-line terminal installer (adds CLI to PATH)</p>
+            <a class="btn btn-primary btn-sm" href="/downloads/showscreen-macos-arm64.zip" download data-dl-os="macos">Download .zip</a>
+            <button class="btn btn-secondary btn-sm copy-cmd" data-cmd="curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
           </div>
 
           <div class="dl-card" data-os-card="linux">
-            <div class="dl-os">Linux (x86_64)</div>
-            <p class="dl-note">Installs binary + desktop menu entry</p>
+            <div class="dl-os">Linux (x86_64, glibc 2.31+)</div>
+            <p class="dl-note">Wayland &amp; X11 · 1-line installer adds binary + desktop launcher (zero sudo)</p>
             <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
-            <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-linux-x86_64.tar.gz" download>Download .tar.gz</a>
+            <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-linux-x86_64.tar.gz" download data-dl-os="linux">Download .tar.gz</a>
           </div>
         </div>
-        <p class="dl-meta" style="margin: 18px 0 0; text-align: left;">
+        <p class="dl-scope">
+          Built for <strong>attended remote support &amp; AI debugging</strong> (no unattended background daemon, file transfer, or remote audio in v1.0). Intel Mac &amp; Linux arm64: <code>cargo install --git https://github.com/Solar-Beam-Studio/showscreen</code>.
+        </p>
+        <p class="dl-meta" style="margin: 14px 0 0; text-align: left;">
           <a class="link-btn" href="/downloads/SHA256SUMS.txt">SHA-256 checksums</a>
+          <span class="sep">·</span>
+          <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen/blob/main/SECURITY.md" rel="noopener">Security model</a>
           <span class="sep">·</span>
           <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen" rel="noopener">Source code on GitHub</a>
         </p>

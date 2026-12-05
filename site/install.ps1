@@ -1,6 +1,10 @@
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor 12288
+} catch {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+}
 
 $BaseUrl = if ($env:SHOWSCREEN_DOWNLOAD_URL) { $env:SHOWSCREEN_DOWNLOAD_URL } else { "https://showscreen.org/downloads" }
 if (-not $BaseUrl.StartsWith("https://")) { throw "Refusing non-HTTPS download URL: $BaseUrl" }
@@ -16,7 +20,8 @@ Write-Host "showscreen: downloading $Asset..."
 Invoke-WebRequest -Uri "$BaseUrl/$Asset" -OutFile $StageExe -UseBasicParsing
 
 $SumsText = (Invoke-WebRequest -Uri "$BaseUrl/SHA256SUMS.txt" -UseBasicParsing).Content
-$ExpectedLine = ($SumsText -split "`n" | Where-Object { $_ -match "\s+$Asset\s*$" } | Select-Object -First 1)
+$EscAsset = [regex]::Escape($Asset)
+$ExpectedLine = ($SumsText -split "`r?`n" | Where-Object { $_ -match "\s+\*?$EscAsset\s*$" } | Select-Object -First 1)
 if (-not $ExpectedLine) {
     Remove-Item -Force $StageExe -ErrorAction SilentlyContinue
     throw "Missing SHA-256 entry for $Asset in SHA256SUMS.txt"
@@ -31,9 +36,10 @@ Write-Host "showscreen: verified SHA-256 ($Asset)."
 Move-Item -Force $StageExe $TargetExe
 
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
-if (-not $UserPath) { $UserPath = "" }
-if ($UserPath -notlike "*$InstallDir*") {
-    $NewPath = if ($UserPath.TrimEnd(";") -eq "") { $InstallDir } else { "$($UserPath.TrimEnd(';'));$InstallDir" }
+$PathEntries = @()
+if ($UserPath) { $PathEntries = $UserPath -split ";" | Where-Object { $_ -ne "" } }
+if (-not ($PathEntries | Where-Object { $_.TrimEnd("\") -ieq $InstallDir.TrimEnd("\") })) {
+    $NewPath = if ($UserPath) { "$($UserPath.TrimEnd(';'));$InstallDir" } else { $InstallDir }
     [Environment]::SetEnvironmentVariable("Path", $NewPath, "User")
     $env:Path = "$env:Path;$InstallDir"
 }

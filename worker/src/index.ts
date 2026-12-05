@@ -12,8 +12,12 @@ interface RoomRecord {
 
 const TTL_MS = 5 * 60 * 1000;
 const MAX_INVITE_LEN = 2048;
+const MAX_BODY_BYTES = 4096;
+const MAX_ROOMS = 20_000;
+const MAX_RATE_BUCKETS = 50_000;
 const CREATE_LIMIT_PER_MIN = 20;
 const LOOKUP_LIMIT_PER_MIN = 12;
+const DELETE_LIMIT_PER_MIN = 30;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -26,11 +30,16 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
+// Rejection sampling avoids modulo bias across 0..9.
 function randomDigits(len: number): string {
-  const bytes = new Uint8Array(len);
-  crypto.getRandomValues(bytes);
+  const buf = new Uint8Array(len * 2);
   let out = "";
-  for (let i = 0; i < len; i++) out += String(bytes[i] % 10);
+  while (out.length < len) {
+    crypto.getRandomValues(buf);
+    for (let i = 0; i < buf.length && out.length < len; i++) {
+      if (buf[i] < 250) out += String(buf[i] % 10);
+    }
+  }
   return out;
 }
 
@@ -44,6 +53,13 @@ function formatCode(code: string): string {
   return `${code.slice(0, 3)} ${code.slice(3)}`;
 }
 
+// Bucket IPv6 callers by /64 prefix to limit trivial address rotation.
+function rateKeyIp(raw: string): string {
+  if (!raw.includes(":")) return raw;
+  const parts = raw.toLowerCase().split(":");
+  return parts.slice(0, 4).join(":") + "::/64";
+}
+
 export class RoomDirectory extends DurableObject<Env> {
   private rooms = new Map<string, RoomRecord>();
   private rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -52,6 +68,10 @@ export class RoomDirectory extends DurableObject<Env> {
     const now = Date.now();
     const b = this.rateBuckets.get(key);
     if (!b || now >= b.resetAt) {
+      if (!b && this.rateBuckets.size >= MAX_RATE_BUCKETS) {
+        const oldest = this.rateBuckets.keys().next().value;
+        if (oldest !== undefined) this.rateBuckets.delete(oldest);
+      }
       this.rateBuckets.set(key, { count: 1, resetAt: now + 60_000 });
       return true;
     }
@@ -73,14 +93,13 @@ export class RoomDirectory extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     this.prune();
     const url = new URL(request.url);
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+    const ip = rateKeyIp(request.headers.get("cf-connecting-ip") ?? "unknown");
 
     if (request.method === "GET" && url.pathname === "/health") {
       return json({
         ok: true,
         service: "showscreen-code",
         ttl_seconds: TTL_MS / 1000,
-        active_rooms: this.rooms.size,
       });
     }
 
@@ -88,9 +107,25 @@ export class RoomDirectory extends DurableObject<Env> {
       if (!this.checkRate(`c:${ip}`, CREATE_LIMIT_PER_MIN)) {
         return json({ error: "Too many codes created. Wait a minute and retry." }, 429);
       }
+      if (this.rooms.size >= MAX_ROOMS) {
+        return json({ error: "Directory busy. Try again shortly." }, 503);
+      }
+      const cl = Number(request.headers.get("content-length") ?? "0");
+      if (Number.isFinite(cl) && cl > MAX_BODY_BYTES) {
+        return json({ error: "Payload too large." }, 413);
+      }
+      let rawText: string;
+      try {
+        rawText = await request.text();
+      } catch {
+        return json({ error: "Invalid request body." }, 400);
+      }
+      if (rawText.length > MAX_BODY_BYTES) {
+        return json({ error: "Payload too large." }, 413);
+      }
       let body: { invite?: unknown };
       try {
-        body = (await request.json()) as { invite?: unknown };
+        body = JSON.parse(rawText) as { invite?: unknown };
       } catch {
         return json({ error: "Invalid JSON body." }, 400);
       }
@@ -147,6 +182,9 @@ export class RoomDirectory extends DurableObject<Env> {
       }
 
       if (request.method === "DELETE") {
+        if (!this.checkRate(`d:${ip}`, DELETE_LIMIT_PER_MIN)) {
+          return json({ error: "Too many delete requests." }, 429);
+        }
         const token = request.headers.get("x-delete-token") ?? "";
         const rec = this.rooms.get(code);
         if (rec && rec.deleteToken === token) {
