@@ -84,7 +84,7 @@
 
       <div class="install-bar" role="region" aria-label="One-line install command">
         <span class="install-prompt" id="install-prompt" aria-hidden="true">$</span>
-        <code class="install-cmd" id="install-cmd">curl -fsSL https://showscreen.org/install.sh | sh</code>
+        <code class="install-cmd" id="install-cmd">curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh</code>
         <button id="copy-install" class="btn-mini" type="button">Copy</button>
       </div>
 
@@ -230,14 +230,14 @@
           <div class="dl-card" data-os-card="macos">
             <div class="dl-os">macOS (Apple Silicon)</div>
             <p class="dl-note">Native ShowScreen.app or 1-line install</p>
-            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
+            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
             <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-macos-arm64.zip" download>Download .zip</a>
           </div>
 
           <div class="dl-card" data-os-card="linux">
             <div class="dl-os">Linux (x86_64)</div>
             <p class="dl-note">Installs binary + desktop menu entry</p>
-            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
+            <button class="btn btn-primary btn-sm copy-cmd" data-cmd="curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh" type="button">Copy terminal install</button>
             <a class="btn btn-secondary btn-sm" href="/downloads/showscreen-linux-x86_64.tar.gz" download>Download .tar.gz</a>
           </div>
         </div>

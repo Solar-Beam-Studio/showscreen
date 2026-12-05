@@ -1,29 +1,33 @@
 $ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $BaseUrl = if ($env:SHOWSCREEN_DOWNLOAD_URL) { $env:SHOWSCREEN_DOWNLOAD_URL } else { "https://showscreen.org/downloads" }
+if (-not $BaseUrl.StartsWith("https://")) { throw "Refusing non-HTTPS download URL: $BaseUrl" }
+
 $Asset = "showscreen-windows-x64.exe"
 $InstallDir = Join-Path $env:LOCALAPPDATA "ShowScreen"
+$StageExe = Join-Path $InstallDir "showscreen.exe.tmp"
 $TargetExe = Join-Path $InstallDir "showscreen.exe"
 
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 
 Write-Host "showscreen: downloading $Asset..."
-Invoke-WebRequest -Uri "$BaseUrl/$Asset" -OutFile $TargetExe -UseBasicParsing
+Invoke-WebRequest -Uri "$BaseUrl/$Asset" -OutFile $StageExe -UseBasicParsing
 
-try {
-    $SumsText = (Invoke-WebRequest -Uri "$BaseUrl/SHA256SUMS.txt" -UseBasicParsing).Content
-    $Expected = ($SumsText -split "`n" | Where-Object { $_ -match "\s+$Asset\s*$" } | Select-Object -First 1)
-    if ($Expected) {
-        $ExpectedHash = ($Expected.Trim() -split "\s+")[0].ToLower()
-        $ActualHash = (Get-FileHash -Path $TargetExe -Algorithm SHA256).Hash.ToLower()
-        if ($ActualHash -ne $ExpectedHash) {
-            Remove-Item -Force $TargetExe -ErrorAction SilentlyContinue
-            throw "SHA-256 mismatch (expected $ExpectedHash, got $ActualHash)"
-        }
-    }
-} catch {
-    if ($_.Exception.Message -like "SHA-256 mismatch*") { throw }
+$SumsText = (Invoke-WebRequest -Uri "$BaseUrl/SHA256SUMS.txt" -UseBasicParsing).Content
+$ExpectedLine = ($SumsText -split "`n" | Where-Object { $_ -match "\s+$Asset\s*$" } | Select-Object -First 1)
+if (-not $ExpectedLine) {
+    Remove-Item -Force $StageExe -ErrorAction SilentlyContinue
+    throw "Missing SHA-256 entry for $Asset in SHA256SUMS.txt"
 }
+$ExpectedHash = ($ExpectedLine.Trim() -split "\s+")[0].ToLower()
+$ActualHash = (Get-FileHash -Path $StageExe -Algorithm SHA256).Hash.ToLower()
+if ($ActualHash -ne $ExpectedHash) {
+    Remove-Item -Force $StageExe -ErrorAction SilentlyContinue
+    throw "SHA-256 mismatch for $Asset (expected $ExpectedHash, got $ActualHash)"
+}
+Write-Host "showscreen: verified SHA-256 ($Asset)."
+Move-Item -Force $StageExe $TargetExe
 
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if (-not $UserPath) { $UserPath = "" }

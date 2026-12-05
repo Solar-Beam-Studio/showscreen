@@ -41,7 +41,7 @@ Install with one command (verifies SHA-256 and adds the desktop app shortcut aut
 
 ```sh
 # Linux & macOS
-curl -fsSL https://showscreen.org/install.sh | sh
+curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh
 ```
 
 ```powershell

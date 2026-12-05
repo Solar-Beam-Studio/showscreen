@@ -82,13 +82,13 @@
       primaryBtn.setAttribute("href", "/downloads/showscreen-macos-arm64.zip");
       primaryBtn.setAttribute("download", "");
       installPrompt.textContent = "$";
-      installCmd.textContent = "curl -fsSL https://showscreen.org/install.sh | sh";
+      installCmd.textContent = "curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh";
     } else {
       primaryLabel.textContent = "Download for Linux";
       primaryBtn.setAttribute("href", "/downloads/showscreen-linux-x86_64.tar.gz");
       primaryBtn.setAttribute("download", "");
       installPrompt.textContent = "$";
-      installCmd.textContent = "curl -fsSL https://showscreen.org/install.sh | sh";
+      installCmd.textContent = "curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh";
     }
   }
 
