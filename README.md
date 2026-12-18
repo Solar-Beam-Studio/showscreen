@@ -11,7 +11,7 @@
 
 Open-source, cross-platform peer-to-peer remote support built in Rust (a lightweight MIT alternative to TeamViewer and AnyDesk), with 6-digit phone codes and native AI debugging (MCP + CLI) on the helper's machine.
 
-**Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [Watch 22s live demo](https://showscreen.org/#demo) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
+**Download for Windows, macOS, and Linux:** [showscreen.org](https://showscreen.org) · [Watch 14s demo](https://showscreen.org/#demo) · [GitHub Releases](https://github.com/Solar-Beam-Studio/showscreen/releases/latest)
 
 ```sh
 # macOS & Linux (TLS 1.2+ and SHA-256 verified)
@@ -56,12 +56,12 @@ ShowScreen is designed for two people at once:
 
 - **6-digit phone codes + direct P2P**: short codes (`482 917`) live in memory on a tiny ephemeral directory (`code.showscreen.org`) for 5 minutes and are burned on first lookup. Zero screen pixels, clicks, or logs ever touch the server (only the temporary `SHOW-...` ticket transits the lookup). Full offline `SHOW-...` tickets and `--lan-only` work with zero directory at all (`SHOWSCREEN_CODE_URL=off`).
 - **Direct P2P + encrypted relay fallback**: built on QUIC (`iroh`). Sessions upgrade transparently to direct machine-to-machine P2P whenever NATs allow; behind strict symmetric NATs or corporate firewalls, traffic stays end-to-end encrypted through a relay (public relays out of the box, or your own `iroh-relay` via `--relay https://...`).
-- **Attended support by design**: no permanent IDs to leak, no background daemon eating RAM, and no "commercial use suspected" popups. First-run OS notes: Windows portable `.exe` runs without admin rights (so Windows UAC elevation dialogs require a manual host click; unsigned v1.0 builds may show SmartScreen -> *More info* -> *Run anyway*); macOS prebuilt is Apple Silicon (`arm64`) and requests Screen Recording + Accessibility permissions once; Linux prebuilt targets `x86_64` (`glibc 2.31+`, Wayland & X11). Intel Mac and Linux `arm64` build directly via `cargo install --git https://github.com/Solar-Beam-Studio/showscreen`.
+- **Attended support by design**: no permanent IDs to leak, no background daemon eating RAM, and no "commercial use suspected" popups. First-run OS notes: Windows portable `.exe` runs without admin rights (so Windows UAC elevation dialogs require a manual host click; unsigned v1.0 builds may show SmartScreen -> *More info* -> *Run anyway*); macOS prebuilt is Apple Silicon (`arm64`), signed and notarized by Solar Beam, and requests Screen Recording + Accessibility permissions once; Linux prebuilt targets `x86_64` (`glibc 2.31+`, Wayland & X11). Intel Mac and Linux `arm64` build directly via `cargo install --git https://github.com/Solar-Beam-Studio/showscreen`.
 - **Safety by default**:
   - One-time session code + 4-character verification code displayed on both screens.
   - Every connection requires explicit host approval.
   - Starts in **View only** by default; switch live between **View only**, **Guide** (draw boxes/labels without clicking), and **Full control**.
-  - **Privacy Pause** replaces the stream with a blank shield while typing passwords.
+  - **Pause screen (privacy shield)** replaces the stream with a blank shield while typing passwords.
   - **Password field guard**: the host automatically blocks AI keyboard input when a password field is focused and tells the AI to call `ask_user` instead.
   - **Instant kill switch**: press `Esc` twice on the host to drop back to View only, pause AI, and release all held keys.
   - **Distinct AI cursor + live activity log**: every human and AI action is labeled and visible to both sides.
@@ -130,7 +130,7 @@ command = "showscreen"
 args = ["mcp"]
 ```
 
-> **Note:** Use the 1-line installer above so `showscreen` is on your `PATH`, or pass the full binary path to `command`. Accessibility values for password fields are redacted to `[REDACTED]` and AI typing is blocked on password fields; screen frames sent to vision models are not pixel-redacted, so toggle **Privacy Pause** before opening terminals with `.env` files or password managers.
+> **Note:** Use the 1-line installer above so `showscreen` is on your `PATH`, or pass the full binary path to `command`. Accessibility values for password fields are redacted to `[REDACTED]` and AI typing is blocked on password fields; screen frames sent to vision models are not pixel-redacted, so click **Pause screen** before opening terminals with `.env` files or password managers.
 
 ### Exposed AI tools
 
@@ -187,3 +187,5 @@ cargo build --release
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Built by [Solar Beam](https://solarbeam.studio/?utm_source=showscreen&utm_medium=referral) · Works with [Glyphae](https://glyphae.com/?utm_source=showscreen&utm_medium=referral).

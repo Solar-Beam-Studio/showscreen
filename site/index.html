@@ -87,10 +87,10 @@
         <span>Peer-to-peer · End-to-end encrypted · MIT open source</span>
       </div>
 
-      <h1>Show your screen<br/>in 10 seconds.</h1>
+      <h1>Show your screen in 10 seconds.<br/>Debug it with AI.</h1>
       <p class="lead">
-        Free remote support built for real people and AI helpers. No account, no install wizard.
-        Open ShowScreen, read a 6-digit code over the phone, and approve every step.
+        Free, open-source remote support built for humans and AI helpers. No account, no install wizard.
+        Read a 6-digit code over the phone, approve every step, and attach Claude Code, Codex, Cursor, or Glyphae over MCP.
       </p>
 
       <div class="cta-row">
@@ -108,7 +108,7 @@
         </a>
       </div>
 
-      <div class="install-bar" role="region" aria-label="One-line install command">
+      <div class="install-bar" id="install-bar" role="region" aria-label="One-line install command">
         <span class="install-prompt" id="install-prompt" aria-hidden="true">$</span>
         <code class="install-cmd" id="install-cmd">curl --proto '=https' --tlsv1.2 -fsSL https://showscreen.org/install.sh | sh</code>
         <button id="copy-install" class="btn-mini" type="button">Copy</button>
@@ -125,15 +125,19 @@
         <span>No account required</span>
       </p>
 
+      <p class="mobile-note" id="mobile-note" hidden>
+        Desktop app for Windows, macOS &amp; Linux. Open <strong>showscreen.org</strong> on your computer to download.
+      </p>
+
       <div class="os-tip" id="os-tip" hidden></div>
 
       <div class="stage" id="demo">
         <div class="stage-bar">
           <div class="segmented" role="tablist" aria-label="App views">
-            <button class="seg-btn active" role="tab" aria-selected="true" data-shot="home" type="button">Home</button>
-            <button class="seg-btn" role="tab" aria-selected="false" data-shot="host" type="button">6-digit phone code</button>
-            <button class="seg-btn" role="tab" aria-selected="false" data-shot="viewer" type="button">Live P2P + AI vision</button>
-            <button class="seg-btn" role="tab" aria-selected="false" data-shot="demo" type="button">Demo video</button>
+            <button class="seg-btn active" role="tab" aria-selected="true" data-shot="demo" type="button">Demo video</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-shot="viewer" type="button">AI vision</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-shot="host" type="button">6-digit code</button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-shot="home" type="button">Home</button>
           </div>
           <div class="segmented stage-os" id="stage-os-bar" role="tablist" aria-label="Operating system">
             <button class="os-tab" role="tab" aria-selected="false" data-stage-os="macos" type="button">macOS</button>
@@ -143,13 +147,13 @@
         </div>
 
         <div class="stage-frame">
-          <img id="stage-img" src="/assets/screens/macos-home.png" alt="ShowScreen running on vanilla macOS, Windows 11, and Ubuntu Linux" loading="eager" fetchpriority="high" />
-          <video id="stage-video" hidden playsinline controls loop muted preload="metadata" poster="/assets/demo-poster.png">
+          <img id="stage-img" hidden src="/assets/screens/macos-home.png" alt="ShowScreen running on vanilla macOS, Windows 11, and Ubuntu Linux" loading="lazy" />
+          <video id="stage-video" autoplay playsinline controls loop muted preload="metadata" poster="/assets/demo-poster.png">
             <source src="/assets/demo.webm" type="video/webm" />
             <source src="/assets/demo.mp4" type="video/mp4" />
           </video>
         </div>
-        <p class="stage-caption" id="stage-caption">Captured live on vanilla macOS Sequoia · Carbon Dark &amp; Porcelain Light</p>
+        <p class="stage-caption" id="stage-caption">Walkthrough demo on a sample settings window · 6-digit code -&gt; AI highlight &amp; click</p>
       </div>
     </section>
 
@@ -190,14 +194,14 @@
           <span class="eyebrow">For helpers &amp; engineers</span>
           <h2>Attach your local AI to any remote session.</h2>
           <p>
-            ShowScreen ships a standard local <strong>MCP server</strong> and CLI bridge on the helper's machine. Connect to the remote session first, then attach your AI to see live frames, read the accessibility tree (password fields redacted), highlight where to click, or drive with your approval.
+            ShowScreen ships a standard local <strong>MCP server</strong> and CLI bridge on the helper's machine (works with Claude Code, Cursor, Codex, and <a class="link-btn" href="https://glyphae.com/?utm_source=showscreen&amp;utm_medium=referral" target="_blank" rel="noopener">Glyphae</a>). Connect to the remote session first, then attach your AI to see live frames, read the accessibility tree (password fields redacted), highlight where to click, or drive with your approval.
           </p>
 
           <ul class="modes">
-            <li><span class="tag">Off</span> Pure human remote support, zero AI access.</li>
-            <li><span class="tag">Copilot</span> Read-only vision, UI tree, and screen highlights (works in View / Guide).</li>
-            <li><span class="tag">Supervised</span> AI proposes clicks or text; you approve each step (requires Host Full control).</li>
-            <li><span class="tag">Auto</span> Live AI control while Host stays in Full control. <kbd>Esc</kbd> freezes instantly.</li>
+            <li><span class="tag">Off</span><span>Pure human remote support, zero AI access.</span></li>
+            <li><span class="tag">Copilot</span><span>Read-only vision, UI tree, and screen highlights (works in View / Guide).</span></li>
+            <li><span class="tag">Supervised</span><span>AI proposes clicks or text; you approve each step (requires Host Full control).</span></li>
+            <li><span class="tag">Auto</span><span>Live AI control while Host stays in Full control. <kbd>Esc</kbd> freezes instantly.</span></li>
           </ul>
         </div>
 
@@ -240,12 +244,12 @@
 
         <article class="card">
           <h3>Password guard &amp; vision boundary</h3>
-          <p>AI typing is blocked on password fields and accessibility values are scrubbed to <code>[REDACTED]</code>. Vision frames are not pixel-redacted, so toggle <strong>Privacy Shield</strong> before opening password managers or <code>.env</code> files.</p>
+          <p>AI typing is blocked on password fields and accessibility values are scrubbed to <code>[REDACTED]</code>. Vision frames are not pixel-redacted, so click <strong>Pause screen</strong> before opening password managers or <code>.env</code> files.</p>
         </article>
 
         <article class="card">
           <h3>Audit log &amp; instant privacy shield</h3>
-          <p>Every human and AI action is logged live on the host. One click blanks the stream behind a calm Privacy Shield without disconnecting.</p>
+          <p>Every human and AI action is logged live on the host. One click on <strong>Pause screen</strong> blanks the stream behind a calm privacy shield without disconnecting.</p>
         </article>
       </div>
     </section>
@@ -295,7 +299,7 @@
   </main>
 
   <footer class="footer container">
-    <span>ShowScreen · Free &amp; open source (MIT) · <a class="link-btn" href="/privacy/">Privacy &amp; legal</a> · <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen" rel="noopener">GitHub</a></span>
+    <span>ShowScreen by <a class="link-btn" href="https://solarbeam.studio/?utm_source=showscreen&amp;utm_medium=referral" target="_blank" rel="noopener">Solar Beam</a> · MIT open source · <a class="link-btn" href="https://glyphae.com/?utm_source=showscreen&amp;utm_medium=referral" target="_blank" rel="noopener">Glyphae</a> · <a class="link-btn" href="/privacy/">Privacy &amp; legal</a> · <a class="link-btn" href="https://github.com/Solar-Beam-Studio/showscreen" rel="noopener">GitHub</a></span>
     <span class="footer-right">Zero app telemetry · Cookieless EU site stats (<a class="link-btn" href="#" data-zenhook-optout>opt out</a>)</span>
   </footer>
 

@@ -37,4 +37,4 @@ CLI commands: `showscreen ai status`, `showscreen ai shot`, `showscreen ai tree`
 
 - Direct end-to-end encrypted QUIC P2P (`iroh`) with automatic encrypted relay fallback (`--lan-only` and custom `--relay` supported).
 - Ephemeral 6-digit phone codes (`code.showscreen.org`) expire after 5 minutes and burn on first lookup; no pixels, inputs, or logs touch the directory.
-- Host-enforced approval with 4-character verification code, View Only / Guide / Full Control modes, Privacy Pause shield, automatic password-field redaction, double-Esc panic stop, and live audit log.
+- Host-enforced approval with 4-character verification code, View Only / Guide / Full Control modes, Pause screen (privacy shield), automatic password-field redaction, double-Esc panic stop, and live audit log.

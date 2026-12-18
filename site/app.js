@@ -18,11 +18,11 @@
 
   const osTips = {
     windows: "<strong>Windows first run:</strong> Because v1.0 is an unsigned portable binary, SmartScreen may say <em>Windows protected your PC</em>. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Runs without admin rights (UAC prompts require a manual host click).",
-    macos: "<strong>macOS first run (Apple Silicon):</strong> Open the .zip and drag <code>ShowScreen.app</code> to Applications. If Gatekeeper blocks an unsigned build, <strong>Control-click ShowScreen -> Open</strong> (or Privacy &amp; Security -> Open Anyway), then grant Screen Recording once.",
+    macos: "<strong>macOS first run (Apple Silicon):</strong> Signed and notarized by Solar Beam. Open the .zip, drag <code>ShowScreen.app</code> to Applications, and grant Screen Recording once (plus Accessibility for AI/remote control).",
     linux: "<strong>Linux (x86_64, glibc 2.31+):</strong> Works on Wayland and X11 with zero root privileges or background daemon. The 1-line installer verifies SHA-256 and adds ShowScreen to your app launcher.",
   };
 
-  let activeShot = "home";
+  let activeShot = "demo";
   let activeOS = "macos";
 
   function applyShot() {
@@ -34,7 +34,7 @@
       if (stageOsBar) stageOsBar.style.opacity = isDemo || activeShot === "viewer" ? "0.45" : "1";
       if (isDemo) {
         stageVideo.play().catch(() => {});
-        stageCaption.textContent = "Real live P2P + AI debugging demo · Start sharing -> 6-digit code -> AI highlight & click";
+        stageCaption.textContent = "Walkthrough demo on a sample settings window · 6-digit code -> AI highlight & click";
         return;
       } else {
         stageVideo.pause();
@@ -42,7 +42,7 @@
     }
     if (activeShot === "viewer") {
       stageImg.src = "/assets/screens/viewer.png";
-      stageCaption.textContent = "Direct QUIC P2P stream · Pixel-aligned AI highlight & cursor";
+      stageCaption.textContent = "Viewer layout on a sample settings window · AI highlight & cursor overlay";
       return;
     }
     if (activeOS === "windows") {
@@ -108,6 +108,12 @@
     });
   });
 
+  function isMobile() {
+    const ua = navigator.userAgent || "";
+    if (/android|iphone|ipad|ipod|mobile/i.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+
   function detectOS() {
     const ua = (navigator.userAgent || "").toLowerCase();
     if (ua.includes("win")) return "windows";
@@ -115,9 +121,13 @@
     return "linux";
   }
 
-  const os = detectOS();
+  const mobile = isMobile();
+  const os = mobile ? "macos" : detectOS();
   const primaryBtn = document.getElementById("primary-dl");
   const primaryLabel = document.getElementById("primary-dl-label");
+  const installBar = document.getElementById("install-bar");
+  const dlMeta = document.getElementById("dl-meta");
+  const mobileNote = document.getElementById("mobile-note");
   const installPrompt = document.getElementById("install-prompt");
   const installCmd = document.getElementById("install-cmd");
   const copyInstall = document.getElementById("copy-install");
@@ -125,13 +135,20 @@
 
   function selectOS(target) {
     activeOS = target;
-    osCards.forEach((c) => c.classList.toggle("highlighted", c.dataset.osCard === target));
+    osCards.forEach((c) => c.classList.toggle("highlighted", !mobile && c.dataset.osCard === target));
     osTabs.forEach((b) => {
       const on = b.dataset.stageOs === target;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    if (target === "windows") {
+    if (mobile) {
+      primaryLabel.textContent = "Desktop builds";
+      primaryBtn.setAttribute("href", "#downloads");
+      primaryBtn.removeAttribute("download");
+      if (installBar) installBar.hidden = true;
+      if (dlMeta) dlMeta.hidden = true;
+      if (mobileNote) mobileNote.hidden = false;
+    } else if (target === "windows") {
       primaryLabel.textContent = "Download for Windows";
       primaryBtn.setAttribute("href", "/downloads/showscreen-windows-x64.exe");
       primaryBtn.setAttribute("download", "");
@@ -167,6 +184,7 @@
     });
   }
   primaryBtn.addEventListener("click", () => {
+    if (mobile) return;
     if (osTipEl) osTipEl.hidden = false;
     track("download", { os: activeOS, source: "hero" });
   });
@@ -258,7 +276,7 @@
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const count = data && typeof data.stargazers_count === "number" ? data.stargazers_count : 0;
-        if (count > 0) {
+        if (count >= 25) {
           starsEl.textContent = count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
           starsEl.hidden = false;
         }
