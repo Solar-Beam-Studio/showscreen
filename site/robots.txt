@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# LLM discovery: https://showscreen.org/llms.txt
 Sitemap: https://showscreen.org/sitemap.xml
